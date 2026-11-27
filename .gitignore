@@ -1,0 +1,32 @@
+# Virtual environment
+.venv/
+
+# Python bytecode & test caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dataset video files
+data/*.mp4
+*.mp4
+
+# Temporary & backup files
+vcount_original/
+config_original.json
+run_original.py
+out_190324/
+*.tmp
+
+# Privacy & Biometric Protection (Do not publish without permission):
+# 1. Face crop images and full video frame captures
+out/logs/
+logs/
+*.jpg
+*.png
+
+# 2. SQLite database containing biometric ArcFace feature vectors (embeddings)
+out/visitors.db*
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
