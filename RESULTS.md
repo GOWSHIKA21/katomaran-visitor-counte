@@ -30,9 +30,9 @@
 
 ---
 
-## 2. Before-and-After Summary Table
+## 2. Before-and-After Summary Tables
 
-Evaluated on `data/record_20250620_183903.mp4` (1502 frames, 60.0s video at 25.03 FPS):
+### Video 1: `data/record_20250620_183903.mp4` (1502 frames, 60.0s at 25.03 FPS)
 
 | Metric | Baseline (Unmodified) | Optimized | Improvement / Delta |
 | :--- | :--- | :--- | :--- |
@@ -48,6 +48,24 @@ Evaluated on `data/record_20250620_183903.mp4` (1502 frames, 60.0s video at 25.0
 | **Events Recorded** | 12 (6 entries, 6 exits) | 12 (6 entries, 6 exits) | Exact match |
 | **Unique Visitors** | 6 | 6 | Exact match |
 | **Baseline Event Match** | 12 / 12 (100%) | 12 / 12 (100%) | **100% Correctness Match** |
+| **Output Integrity Check** | PASS (0 problems) | PASS (0 problems) | Fully intact & validated |
+
+### Video 2: `data/record_20250620_190324.mp4` (1502 frames, 60.0s at 25.03 FPS)
+
+| Metric | Baseline (Unmodified) | Optimized | Improvement / Delta |
+| :--- | :--- | :--- | :--- |
+| **Throughput (Speed)** | **1.76 FPS** | **4.93 FPS** | **+180.1% (2.80x speedup)** |
+| **Real-time Ratio** | 0.07x | 0.20x | +0.13x |
+| **Wall Clock Time** | 852.69 s (~14m 13s) | 304.67 s (~5m 05s) | **-548.02 s (64.3% faster)** |
+| **Total CPU Seconds** | 6213.6 s | 2454.6 s | **-3759.0 CPU-seconds (-60.5%)** |
+| **Average Cores Busy** | 7.29 (60.7% load) | 8.02 (66.8% load) | Better CPU utilization |
+| **Latency p50 (Typical)** | 24,474.9 ms | 6,854.4 ms | **-72.0% latency reduction** |
+| **Latency p95** | 48,364.5 ms | 19,614.5 ms | **-59.4% latency reduction** |
+| **Latency Max (Worst Frame)** | 50,304.0 ms | 20,757.3 ms | **-58.7% latency reduction** |
+| **Peak Memory** | 907 MB | 912 MB | Virtually unchanged (+5 MB) |
+| **Events Recorded** | 6 (3 entries, 3 exits) | 6 (3 entries, 3 exits) | Exact match |
+| **Unique Visitors** | 3 | 3 | Exact match |
+| **Baseline Event Match** | 6 / 6 (100%) | 6 / 6 (100%) | **100% Correctness Match (0 missing, 0 extra)** |
 | **Output Integrity Check** | PASS (0 problems) | PASS (0 problems) | Fully intact & validated |
 
 ---
@@ -72,7 +90,9 @@ Scorecard: record_20250620_183903.mp4 (1502 frames, 60.0 s of video)
 
 ---
 
-## 4. Complete Optimized Scorecard
+## 4. Complete Optimized Scorecards
+
+### Video 1 (`record_20250620_183903.mp4`)
 **Command:**
 ```powershell
 python eval.py --source data/record_20250620_183903.mp4 --config config.json --out out/ --baseline baseline.json
@@ -90,6 +110,39 @@ Scorecard: record_20250620_183903.mp4 (1502 frames, 60.0 s of video)
   Memory        peak 910 MB, growth during the run -26.2 MB (-11.29 MB per minute)
   Output check  PASS: 12 events, 6 visitors - every entry has an exit; every event has its crop, database row and log line
                 vs baseline: 12 of 12 baseline events matched (within 0.25 s), 12 events now; output unchanged
+```
+
+### Video 2 (`record_20250620_190324.mp4`)
+**Baseline Command:**
+```powershell
+python eval.py --source data/record_20250620_190324.mp4 --config config.json --out out_baseline2/ --save-baseline baseline_video2.json
+```
+**Baseline Output:**
+```text
+1502 frames at 1.76 fps, 3 unique visitors
+
+Scorecard: record_20250620_190324.mp4 (1502 frames, 60.0 s of video)
+  Speed         1.76 fps, 0.07x real time (video is 25.03 fps); over the run: first tenth 2.55 fps, last tenth 1.27 fps (-50%)
+  Latency       per frame: typical (p50) 24474.9 ms, p95 48364.5 ms, worst 50304.0 ms
+  CPU           6213.6 CPU-seconds, 7.29 cores busy on average (60.7% of 12 logical cores)
+  Memory        peak 907 MB, growth during the run -9.0 MB (-0.90 MB per minute)
+  Output check  PASS: 6 events, 3 visitors - every entry has an exit; every event has its crop, database row and log line
+```
+
+**Optimized Command:**
+```powershell
+python eval.py --source data/record_20250620_190324.mp4 --config config.json --out out_opt2/ --baseline baseline_video2.json
+```
+**Optimized Output:**
+```text
+1502 frames at 4.93 fps, 0.2x real time (video is 25.03 fps); over the run: first tenth 9.41 fps, last tenth 8.0 fps (-15%)
+                vs baseline: 2.8x the baseline's 1.76 fps
+  Latency       per frame: typical (p50) 6854.4 ms, p95 19614.5 ms, worst 20757.3 ms
+  CPU           2454.6 CPU-seconds, 8.02 cores busy on average (66.8% of 12 logical cores)
+  Memory        peak 912 MB, growth during the run +0.1 MB (+0.02 MB per minute)
+  Output check  PASS: 6 events, 3 visitors - every entry has an exit; every event has its crop, database row and log line
+                vs baseline: 6 of 6 baseline events matched (within 0.25 s), 6 events now; output unchanged
+```
 ```
 
 ---
