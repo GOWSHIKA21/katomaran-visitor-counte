@@ -14,7 +14,7 @@ data/*.mp4
 vcount_original/
 config_original.json
 run_original.py
-out_190324/
+out_*/
 *.tmp
 
 # Privacy & Biometric Protection (Do not publish without permission):

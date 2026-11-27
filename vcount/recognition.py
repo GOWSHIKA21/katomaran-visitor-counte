@@ -35,6 +35,7 @@ class Gallery:
         lst.append(emb.astype(np.float32))
         if len(lst) > self.max_per_id:
             lst = lst[:1] + lst[2:]  # keep the registration embedding, drop the oldest extra
+            self.embs[face_id] = lst
         self._matrix = None
 
     def similarity(self, face_id, emb):
