@@ -36,15 +36,15 @@
 
 | Metric | Baseline (Unmodified) | Optimized | Improvement / Delta |
 | :--- | :--- | :--- | :--- |
-| **Throughput (Speed)** | **2.53 FPS** | **7.61 FPS** | **+200.8% (3.01x speedup)** |
-| **Real-time Ratio** | 0.10x | 0.30x | +0.20x |
-| **Wall Clock Time** | 595.53 s (~9m 55s) | 199.12 s (~3m 19s) | **-396.41 s (66.6% faster)** |
-| **Total CPU Seconds** | 5022.3 s | 1995.5 s | **-3026.8 CPU-seconds (-60.3%)** |
-| **Average Cores Busy** | 8.43 (70.3% load) | 10.02 (83.5% load) | Better CPU utilization |
-| **Latency p50 (Typical)** | 18,511.4 ms | 5,755.1 ms | **-68.9% latency reduction** |
-| **Latency p95** | 28,979.0 ms | 9,750.3 ms | **-66.4% latency reduction** |
-| **Latency Max (Worst Frame)** | 31,001.6 ms | 13,411.3 ms | **-56.7% latency reduction** |
-| **Peak Memory** | 909 MB | 910 MB | Virtually unchanged (+1 MB) |
+| **Throughput (Speed)** | **2.53 FPS** | **6.80 FPS** | **+168.8% (2.69x speedup)** |
+| **Real-time Ratio** | 0.10x | 0.27x | +0.17x |
+| **Wall Clock Time** | 595.53 s (~9m 55s) | 222.38 s (~3m 42s) | **-373.15 s (62.7% faster)** |
+| **Total CPU Seconds** | 5022.3 s | 2138.5 s | **-2883.8 CPU-seconds (-57.4%)** |
+| **Average Cores Busy** | 8.43 (70.3% load) | 9.62 (80.1% load) | Better CPU utilization |
+| **Latency p50 (Typical)** | 18,511.4 ms | 6,380.3 ms | **-65.5% latency reduction** |
+| **Latency p95** | 28,979.0 ms | 14,071.4 ms | **-51.4% latency reduction** |
+| **Latency Max (Worst Frame)** | 31,001.6 ms | 18,990.3 ms | **-38.7% latency reduction** |
+| **Peak Memory** | 909 MB | 912 MB | Virtually unchanged (+3 MB) |
 | **Events Recorded** | 12 (6 entries, 6 exits) | 12 (6 entries, 6 exits) | Exact match |
 | **Unique Visitors** | 6 | 6 | Exact match |
 | **Baseline Event Match** | 12 / 12 (100%) | 12 / 12 (100%) | **100% Correctness Match** |
@@ -95,19 +95,19 @@ Scorecard: record_20250620_183903.mp4 (1502 frames, 60.0 s of video)
 ### Video 1 (`record_20250620_183903.mp4`)
 **Command:**
 ```powershell
-python eval.py --source data/record_20250620_183903.mp4 --config config.json --out out/ --baseline baseline.json
+python eval.py --source data/record_20250620_183903.mp4 --config config.json --out out_eval_final1/ --baseline baseline.json
 ```
 
 **Scorecard Output:**
 ```text
-1502 frames at 7.61 fps, 6 unique visitors
+1502 frames at 6.80 fps, 6 unique visitors
 
 Scorecard: record_20250620_183903.mp4 (1502 frames, 60.0 s of video)
-  Speed         7.61 fps, 0.3x real time (video is 25.03 fps); over the run: first tenth 6.56 fps, last tenth 10.28 fps (+57%)
-                vs baseline: 3.01x the baseline's 2.53 fps
-  Latency       per frame: typical (p50) 5755.1 ms, p95 9750.3 ms, worst 13411.3 ms
-  CPU           1995.5 CPU-seconds, 10.02 cores busy on average (83.5% of 12 logical cores)
-  Memory        peak 910 MB, growth during the run -26.2 MB (-11.29 MB per minute)
+  Speed         6.80 fps, 0.27x real time (video is 25.03 fps); over the run: first tenth 6.59 fps, last tenth 8.37 fps (+27%)
+                vs baseline: 2.69x the baseline's 2.53 fps
+  Latency       per frame: typical (p50) 6380.3 ms, p95 14071.4 ms, worst 18990.3 ms
+  CPU           2138.5 CPU-seconds, 9.62 cores busy on average (80.1% of 12 logical cores)
+  Memory        peak 912 MB, growth during the run +0.9 MB (+0.36 MB per minute)
   Output check  PASS: 12 events, 6 visitors - every entry has an exit; every event has its crop, database row and log line
                 vs baseline: 12 of 12 baseline events matched (within 0.25 s), 12 events now; output unchanged
 ```
