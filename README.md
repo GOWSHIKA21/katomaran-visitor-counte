@@ -59,6 +59,24 @@ Options:
 
 The scorecard needs no labels and does not judge who was counted; it shows how fast and how heavy the pipeline is, and that its output is complete and consistent.
 
+## Optional Dashboard
+
+An optional, local-only Streamlit web dashboard is available for interactive evaluation, real-time log streaming, and scorecard visualization without modifying the core CLI pipeline:
+
+```bash
+# 1. Install dashboard dependencies (kept separate from base requirements.txt)
+pip install -r requirements-ui.txt
+
+# 2. Launch the local dashboard (Windows PowerShell)
+streamlit run app.py --server.address 127.0.0.1
+```
+
+Features:
+- **Video & Baseline Selection:** Choose video files from `data/` and match with evaluation baselines.
+- **Protected Execution:** Runs `eval.py` via subprocess into separate `out_ui_<timestamp>/` directories; protects the baseline `out/` directory from being overwritten.
+- **Real-Time Scorecard:** Displays live metrics (FPS, wall clock time, latency, visitor counts, output check).
+- **Privacy-Preserving:** Event timelines are displayed without rendering facial crops or biometric embeddings.
+
 ## Configuration (`config.json`)
 
 | Key | Meaning |

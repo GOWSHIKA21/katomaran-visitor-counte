@@ -15,6 +15,7 @@ vcount_original/
 config_original.json
 run_original.py
 out_*/
+out_ui*/
 *.tmp
 
 # Privacy & Biometric Protection (Do not publish without permission):
