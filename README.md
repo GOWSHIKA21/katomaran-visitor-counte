@@ -63,12 +63,14 @@ The scorecard needs no labels and does not judge who was counted; it shows how f
 
 An optional, local-only Streamlit web dashboard is available for interactive evaluation, real-time log streaming, and scorecard visualization without modifying or interfering with the core CLI pipeline:
 
+> **Important:** Keep `.venv` (core pipeline) and `.venv-ui` (dashboard) separate. Do not install `requirements-ui.txt` into `.venv`, as Streamlit's protobuf dependencies conflict with the pinned ONNX runtime.
+
 ```bash
-# 1. Create an isolated virtual environment for the UI (avoids dependency conflicts with ONNX runtime):
+# 1. Create an isolated virtual environment for the UI:
 python -m venv .venv-ui
 .\.venv-ui\Scripts\activate
 
-# 2. Install dashboard dependencies:
+# 2. Install dashboard dependencies only in .venv-ui:
 pip install -r requirements-ui.txt
 
 # 3. Launch the dashboard (it automatically discovers and calls .venv\Scripts\python.exe for evaluator runs):

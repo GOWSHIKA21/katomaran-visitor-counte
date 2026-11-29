@@ -157,14 +157,21 @@ with st.sidebar:
     if is_protected_out:
         st.error("⚠️ Overwriting the verified 'out/' baseline directory is disabled for safety.")
 
-    # Check if target directory is locked by another running evaluation process
+    # Check if target directory or system is locked by an active evaluation process
+    global_lock_file = ROOT_DIR / ".eval_global.lock"
     target_dir_candidate = ROOT_DIR / out_dir_name
-    is_locked = (target_dir_candidate / ".eval_running.lock").exists()
-    if is_locked:
+    dir_lock_file = target_dir_candidate / ".eval_running.lock"
+
+    is_dir_locked = dir_lock_file.exists()
+    is_global_locked = global_lock_file.exists()
+
+    if is_dir_locked:
         st.warning(f"⚠️ `{out_dir_name}` is currently locked by an active evaluator.")
+    elif is_global_locked and not st.session_state.get("is_running", False):
+        st.warning("⚠️ An evaluation is already running on this system. Concurrent runs are blocked to protect CPU resources.")
 
     # Execution Button
-    run_disabled = is_protected_out or is_locked or not video_source or st.session_state.get("is_running", False)
+    run_disabled = is_protected_out or is_dir_locked or (is_global_locked and not st.session_state.get("is_running", False)) or not video_source or st.session_state.get("is_running", False)
 
     start_button = st.button("🚀 Run Evaluation", type="primary", disabled=run_disabled, use_container_width=True)
 
@@ -190,14 +197,19 @@ with tab_eval:
     # Execution Runner Logic
     if start_button:
         target_out = ROOT_DIR / out_dir_name
-        lock_file = target_out / ".eval_running.lock"
-        if lock_file.exists():
+        dir_lock = target_out / ".eval_running.lock"
+        global_lock = ROOT_DIR / ".eval_global.lock"
+
+        if dir_lock.exists():
             st.error(f"⚠️ An evaluation is already actively running in `{out_dir_name}/`. Duplicate launch prevented.")
+        elif global_lock.exists() and not st.session_state.get("is_running", False):
+            st.error("⚠️ Another evaluation process is already actively running on this system. Duplicate launch prevented.")
         else:
             st.session_state["is_running"] = True
             st.session_state["current_out_dir"] = out_dir_name
             target_out.mkdir(parents=True, exist_ok=True)
-            lock_file.write_text(f"pid={os.getpid()};started={time.time()}", encoding="utf-8")
+            dir_lock.write_text(f"pid={os.getpid()};started={time.time()}", encoding="utf-8")
+            global_lock.write_text(f"pid={os.getpid()};dir={out_dir_name};started={time.time()}", encoding="utf-8")
 
             cli_py = find_cli_python()
             st.info(f"Starting evaluation on `{video_source}` into `{out_dir_name}/` using `{cli_py.name}`...")
@@ -249,11 +261,12 @@ with tab_eval:
             except Exception as exc:
                 st.error(f"Execution failed: {exc}")
             finally:
-                if lock_file.exists():
-                    try:
-                        lock_file.unlink()
-                    except Exception:
-                        pass
+                for lk in (dir_lock, global_lock):
+                    if lk.exists():
+                        try:
+                            lk.unlink()
+                        except Exception:
+                            pass
                 st.session_state["is_running"] = False
 
     # Display Results for the Selected or Current Output Directory
