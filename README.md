@@ -61,19 +61,25 @@ The scorecard needs no labels and does not judge who was counted; it shows how f
 
 ## Optional Dashboard
 
-An optional, local-only Streamlit web dashboard is available for interactive evaluation, real-time log streaming, and scorecard visualization without modifying the core CLI pipeline:
+An optional, local-only Streamlit web dashboard is available for interactive evaluation, real-time log streaming, and scorecard visualization without modifying or interfering with the core CLI pipeline:
 
 ```bash
-# 1. Install dashboard dependencies (kept separate from base requirements.txt)
+# 1. Create an isolated virtual environment for the UI (avoids dependency conflicts with ONNX runtime):
+python -m venv .venv-ui
+.\.venv-ui\Scripts\activate
+
+# 2. Install dashboard dependencies:
 pip install -r requirements-ui.txt
 
-# 2. Launch the local dashboard (Windows PowerShell)
+# 3. Launch the dashboard (it automatically discovers and calls .venv\Scripts\python.exe for evaluator runs):
 streamlit run app.py --server.address 127.0.0.1
 ```
 
 Features:
+- **Environment Isolation:** Runs in `.venv-ui` while delegating model evaluation directly to `.venv\Scripts\python.exe`, eliminating protobuf conflicts.
 - **Video & Baseline Selection:** Choose video files from `data/` and match with evaluation baselines.
 - **Protected Execution:** Runs `eval.py` via subprocess into separate `out_ui_<timestamp>/` directories; protects the baseline `out/` directory from being overwritten.
+- **Concurrency Lock:** Generates a file-level execution lock to prevent duplicate evaluator launches across browser tabs or refreshes.
 - **Real-Time Scorecard:** Displays live metrics (FPS, wall clock time, latency, visitor counts, output check).
 - **Privacy-Preserving:** Event timelines are displayed without rendering facial crops or biometric embeddings.
 

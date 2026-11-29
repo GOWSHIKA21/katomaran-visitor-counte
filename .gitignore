@@ -1,5 +1,7 @@
 # Virtual environment
 .venv/
+.venv-ui/
+*.lock
 
 # Python bytecode & test caches
 __pycache__/

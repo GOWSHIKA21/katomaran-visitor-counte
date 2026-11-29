@@ -26,6 +26,24 @@ st.set_page_config(
 )
 
 
+def find_cli_python():
+    """Locate the Python executable of the primary CLI virtual environment.
+
+    Supports isolated dashboard environments by looking for the main project .venv,
+    an explicit VCOUNT_CLI_PYTHON environment variable, or fallback to sys.executable.
+    """
+    env_override = os.environ.get("VCOUNT_CLI_PYTHON")
+    if env_override and Path(env_override).exists():
+        return Path(env_override)
+    win_py = ROOT_DIR / ".venv" / "Scripts" / "python.exe"
+    if win_py.exists():
+        return win_py
+    posix_py = ROOT_DIR / ".venv" / "bin" / "python"
+    if posix_py.exists():
+        return posix_py
+    return Path(sys.executable)
+
+
 def find_sample_videos():
     """Discover .mp4 videos inside the data/ folder."""
     data_dir = ROOT_DIR / "data"
@@ -139,8 +157,14 @@ with st.sidebar:
     if is_protected_out:
         st.error("⚠️ Overwriting the verified 'out/' baseline directory is disabled for safety.")
 
+    # Check if target directory is locked by another running evaluation process
+    target_dir_candidate = ROOT_DIR / out_dir_name
+    is_locked = (target_dir_candidate / ".eval_running.lock").exists()
+    if is_locked:
+        st.warning(f"⚠️ `{out_dir_name}` is currently locked by an active evaluator.")
+
     # Execution Button
-    run_disabled = is_protected_out or not video_source or st.session_state.get("is_running", False)
+    run_disabled = is_protected_out or is_locked or not video_source or st.session_state.get("is_running", False)
 
     start_button = st.button("🚀 Run Evaluation", type="primary", disabled=run_disabled, use_container_width=True)
 
@@ -165,60 +189,72 @@ tab_eval, tab_history, tab_arch = st.tabs(["📊 Evaluation & Results", "📈 Hi
 with tab_eval:
     # Execution Runner Logic
     if start_button:
-        st.session_state["is_running"] = True
-        st.session_state["current_out_dir"] = out_dir_name
         target_out = ROOT_DIR / out_dir_name
+        lock_file = target_out / ".eval_running.lock"
+        if lock_file.exists():
+            st.error(f"⚠️ An evaluation is already actively running in `{out_dir_name}/`. Duplicate launch prevented.")
+        else:
+            st.session_state["is_running"] = True
+            st.session_state["current_out_dir"] = out_dir_name
+            target_out.mkdir(parents=True, exist_ok=True)
+            lock_file.write_text(f"pid={os.getpid()};started={time.time()}", encoding="utf-8")
 
-        st.info(f"Starting evaluation on `{video_source}` into `{out_dir_name}/`...")
+            cli_py = find_cli_python()
+            st.info(f"Starting evaluation on `{video_source}` into `{out_dir_name}/` using `{cli_py.name}`...")
 
-        # Construct CLI invocation using the official evaluator
-        cmd = [
-            sys.executable,
-            "eval.py",
-            "--source",
-            video_source,
-            "--config",
-            config_path,
-            "--out",
-            str(target_out),
-        ]
-        if resolved_baseline:
-            cmd.extend(["--baseline", resolved_baseline])
+            # Construct CLI invocation using the official evaluator
+            cmd = [
+                str(cli_py),
+                "eval.py",
+                "--source",
+                video_source,
+                "--config",
+                config_path,
+                "--out",
+                str(target_out),
+            ]
+            if resolved_baseline:
+                cmd.extend(["--baseline", resolved_baseline])
 
-        log_box = st.empty()
-        log_lines = []
-        start_time = time.time()
+            log_box = st.empty()
+            log_lines = []
+            start_time = time.time()
 
-        try:
-            proc = subprocess.Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                bufsize=1,
-                cwd=str(ROOT_DIR),
-            )
+            try:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                    cwd=str(ROOT_DIR),
+                )
 
-            # Stream output
-            for line in iter(proc.stdout.readline, ""):
-                log_lines.append(line)
-                # Keep last 25 lines visible in live viewer
-                display_text = "".join(log_lines[-25:])
-                log_box.code(display_text, language="text")
+                # Stream output
+                for line in iter(proc.stdout.readline, ""):
+                    log_lines.append(line)
+                    # Keep last 25 lines visible in live viewer
+                    display_text = "".join(log_lines[-25:])
+                    log_box.code(display_text, language="text")
 
-            proc.stdout.close()
-            return_code = proc.wait()
-            elapsed_total = round(time.time() - start_time, 2)
+                proc.stdout.close()
+                return_code = proc.wait()
+                elapsed_total = round(time.time() - start_time, 2)
 
-            if return_code == 0:
-                st.success(f"✅ Evaluation completed successfully in {elapsed_total}s (Return Code: 0).")
-            else:
-                st.error(f"❌ Evaluation finished with errors (Return Code: {return_code}). See logs below.")
+                if return_code == 0:
+                    st.success(f"✅ Evaluation completed successfully in {elapsed_total}s (Return Code: 0).")
+                else:
+                    st.error(f"❌ Evaluation finished with errors (Return Code: {return_code}). See logs below.")
 
-        except Exception as exc:
-            st.error(f"Execution failed: {exc}")
-        finally:
-            st.session_state["is_running"] = False
+            except Exception as exc:
+                st.error(f"Execution failed: {exc}")
+            finally:
+                if lock_file.exists():
+                    try:
+                        lock_file.unlink()
+                    except Exception:
+                        pass
+                st.session_state["is_running"] = False
 
     # Display Results for the Selected or Current Output Directory
     active_out_dir = ROOT_DIR / st.session_state.get("current_out_dir", out_dir_name)
