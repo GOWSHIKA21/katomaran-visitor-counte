@@ -1,3 +1,6 @@
+🎬 Demo Video
+[Watch the Visitor Counter Demo on YouTube](https://youtu.be/lVEwLSzeahs)
+
 # Visitor Counter
 
 Counts unique visitors in a video file or a live RTSP stream by their faces, and logs when each one enters and leaves.
